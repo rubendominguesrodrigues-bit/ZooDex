@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Zoodex</title>
+<meta name="claude:search" content="Zoodex est un carnet de plus de 500 animaux du monde. L’accueil affiche le pourcentage d’animaux observés et chaque catégorie. Une fonction d’identification par IA analyse une photo prise à la caméra ou choisie dans la galerie et dit de quel animal il s’agit. Chaque fiche montre une carte de répartition et accepte sa propre photo recadrée. Autres noms : Pokédex des animaux, album d’observation.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#F5F5F4;--card:#fff;--ink:#1C1C1E;--mut:#8A8A8E;--line:#E4E4E1;--sil:brightness(0) opacity(.17);--sh:0 8px 18px rgba(0,0,0,.13);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--card:#1C1C1E;--ink:#F2F2F3;--mut:#8E8E93;--line:#2C2C2E;--sil:brightness(0) invert(1) opacity(.14);--sh:0 8px 18px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111113;--card:#1C1C1E;--ink:#F2F2F3;--mut:#8E8E93;--line:#2C2C2E;--sil:brightness(0) invert(1) opacity(.14);--sh:0 8px 18px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 16px;max-width:760px;margin:0 auto}
+.top h1{font-size:22px;font-weight:600;margin:0}
+#bk{font:inherit;font-size:28px;line-height:1;border:0;background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0 0 3px}
+#cnt{margin-left:auto;font-size:14px;font-weight:600;background:var(--card);border-radius:99px;padding:6px 12px;box-shadow:0 0 0 1px var(--line)}
+#cnt:empty{display:none}
+main{padding:6px 16px 40px;max-width:760px;margin:0 auto}
+button,input,textarea{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pc{background:var(--card);border-radius:20px;padding:22px 20px;box-shadow:0 0 0 1px var(--line);margin-bottom:16px}
+.pc .big{font-size:72px;font-weight:800;letter-spacing:-3px;line-height:1}
+.pc .big small{font-size:28px;letter-spacing:0;font-weight:600;color:var(--mut)}
+.lbl{color:var(--mut);margin:6px 0 14px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{font:inherit;color:inherit;text-align:left;background:var(--card);border:0;box-shadow:0 0 0 1px var(--line);border-radius:18px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.cat:active{transform:scale(.98)}
+.cat .gl{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:8px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--card))}.cat .gl svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.cat .bar i{background:var(--c)}.cat .p{color:var(--ink)}
+.cat b{font-weight:600;font-size:16px}
+.cat .n{font-size:13px;color:var(--mut)}
+.cat .p{font-size:22px;font-weight:800;margin-top:6px}
+.cat .bar{margin-top:6px;height:4px}
+input[type=search]{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:0;box-shadow:0 0 0 1px var(--line);background:var(--card);color:var(--ink);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px}
+@media (min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+.t{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:center;min-width:0}
+.sq{aspect-ratio:1;display:grid;place-items:center;font-size:58px;overflow:hidden;border-radius:22px}
+.sq img{width:100%;height:100%;object-fit:cover;border-radius:22px;box-shadow:var(--sh)}
+.sil{filter:var(--sil);display:block}
+.t .no{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:1px;margin-top:4px}
+.t .nm{display:block;font-size:13px;font-weight:600;line-height:1.2;padding:0 2px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.t .nm.bl{filter:blur(5px);opacity:.6}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:20}
+#ov.on{display:block}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom,0px));z-index:21;transform:translateY(105%);transition:transform .25s;max-width:760px;margin:0 auto}
+#sheet.on{transform:none}
+@media (prefers-reduced-motion:reduce){#sheet{transition:none}}
+.hero{width:100%;height:250px;border-radius:16px;object-fit:cover;display:block;margin-bottom:12px}
+.hero.ph{background:var(--bg);display:grid;place-items:center;font-size:104px}
+.no2{font-size:13px;color:var(--mut)}
+#sheet h2{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.4px}
+.lat{font-style:italic;color:var(--mut);margin:2px 0 10px}
+.pill{display:inline-block;font-size:13px;font-weight:600;color:#fff;padding:4px 10px;border-radius:99px;margin-top:8px}
+.LC{background:#3C9A5F}.NT{background:#7E9A22}.VU{background:#B98512}.EN{background:#D0651F}.CR{background:#C8283C}.DD{background:#6F7C89}.EX{background:#333}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:14px 0}
+dt{color:var(--mut);font-size:14px}dd{margin:0;font-weight:600}
+.desc{line-height:1.55;margin:10px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-weight:600;font-size:16px;padding:13px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:10px}
+.btn.alt{background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.row .btn{margin-top:0}
+.reset{display:block;margin:26px auto 0;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+body.lk{position:fixed;left:0;right:0;overflow:hidden}
+#ov{touch-action:none}#sheet{overscroll-behavior:contain}
+.mh{font-size:16px;font-weight:600;margin:16px 0 8px}
+.map{width:100%;display:block;border-radius:14px;background:var(--bg)}
+.map .ld{fill:var(--line)}.map .ld.on{fill:var(--ink)}
+.map .ld.ar{fill:none}.map .ld.ar.on{fill:var(--ink);opacity:.35}
+.map .sea{fill:none}.map .sea.on{fill:#6E9FC0;opacity:.5}
+.mt{font-size:13px;color:var(--mut);margin:8px 0 0}
+#ed{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#ed[hidden]{display:none}
+.edw{width:min(92vw,440px)}
+.edw h3{margin:0 0 4px;font-size:20px;font-weight:600}
+.edh{margin:0 0 14px;color:var(--mut);font-size:14px}
+#edf{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:20px;background:#000;touch-action:none;cursor:grab}
+#edf::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:33.333% 33.333%}
+#edi{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.edl{display:flex;align-items:center;gap:12px;margin:16px 0 14px;color:var(--mut);font-size:14px}
+.edl input{flex:1}
+.hero.sqp{height:auto;aspect-ratio:1;width:min(100%,320px);margin:0 auto 12px}
+.scanbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--bg);background:var(--ink);border:0;border-radius:18px;padding:16px;margin-bottom:16px;cursor:pointer}
+.scanbtn svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scanbtn b{display:block;font-weight:600;font-size:16px}.scanbtn span{font-size:13px;opacity:.7}
+.pv{display:block;max-width:100%;max-height:280px;margin:16px auto 0;border-radius:16px}
+.idn{margin:14px 0 0;font-size:26px;font-weight:800;letter-spacing:-.4px}
+.cf-haute{background:#3C9A5F}.cf-moyenne{background:#B98512}.cf-faible{background:#6F7C89}
+.nmrow{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:20px}
+.nmrow input{margin:0}.nmrow .btn{margin:0;width:auto;padding:0 20px}
+</style></head>
+<body>
+<header class="top"><button id="bk" aria-label="Retour" hidden>‹</button><h1 id="ttl">Zoodex</h1><span id="cnt"></span></header>
+<main id="view"></main>
+<div id="ed" hidden role="dialog" aria-modal="true" aria-label="Ajuster la photo"><div class="edw"><h3>Ajuster la photo</h3><p class="edh">Glisse pour déplacer, pince ou utilise le curseur pour zoomer.</p><div id="edf"><img id="edi" alt=""></div><label class="edl">Zoom<input type="range" id="edz" min="1" max="4" step="0.01" value="1"></label><div class="row"><button class="btn alt" id="edc">Annuler</button><button class="btn" id="edo">Valider</button></div></div></div>
+<div id="ov"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Fiche animal"></div>
+<script>
+const CL={m:"Mammifères",o:"Oiseaux",r:"Reptiles",a:"Amphibiens",p:"Poissons",i:"Insectes",x:"Autres invertébrés"};
+const ST={LC:"Préoccupation mineure",NT:"Quasi menacé",VU:"Vulnérable",EN:"En danger",CR:"En danger critique",DD:"Données insuffisantes",EX:"Éteint"};
+const D=[
+["🦁","Lion","Panthera leo","m","Savane d’Afrique","1,2 m au garrot, 190 kg","Carnivore","VU","Un lion dort jusqu’à 20 heures par jour."],
+["🐘","Éléphant d’Afrique","Loxodonta africana","m","Savane et forêts d’Afrique","3,3 m, 6 tonnes","Herbivore","EN","C’est le plus grand animal terrestre actuel."],
+["🐼","Panda géant","Ailuropoda melanoleuca","m","Forêts de bambous de Chine","1,5 m, 100 kg","Herbivore","VU","Il mange du bambou jusqu’à 14 heures par jour."],
+["🐺","Loup gris","Canis lupus","m","Forêts et toundra de l’hémisphère nord","1,6 m, 40 kg","Carnivore","LC","Une meute peut parcourir 50 km en une nuit."],
+["🐻‍❄️","Ours polaire","Ursus maritimus","m","Banquise arctique","2,5 m, 450 kg","Carnivore","VU","Sa peau est noire sous sa fourrure blanche."],
+["🦒","Girafe","Giraffa camelopardalis","m","Savane d’Afrique","5 m, 1 200 kg","Herbivore","VU","Son cou compte sept vertèbres, comme le nôtre."],
+["🐨","Koala","Phascolarctos cinereus","m","Forêts d’eucalyptus d’Australie","80 cm, 10 kg","Herbivore","VU","Ses empreintes digitales ressemblent à celles des humains."],
+["🦘","Kangourou roux","Osphranter rufus","m","Plaines arides d’Australie","1,5 m, 90 kg","Herbivore","LC","Il est incapable de marcher à reculons."],
+["🐬","Grand dauphin","Tursiops truncatus","m","Océans tempérés et tropicaux","3 m, 300 kg","Carnivore","LC","Chaque dauphin a un sifflement qui lui sert de prénom."],
+["🐋","Baleine bleue","Balaenoptera musculus","m","Tous les océans","28 m, 150 tonnes","Krill","EN","C’est le plus grand animal ayant jamais existé."],
+["🐒","Chimpanzé","Pan troglodytes","m","Forêts d’Afrique centrale et de l’Ouest","1,3 m, 50 kg","Omnivore","EN","Il fabrique et utilise des outils."],
+["🦍","Gorille des montagnes","Gorilla beringei beringei","m","Montagnes d’Afrique centrale","1,7 m, 160 kg","Herbivore","EN","L’empreinte de son nez est unique, comme une empreinte digitale."],
+["🐅","Tigre","Panthera tigris","m","Forêts et mangroves d’Asie","3 m, 220 kg","Carnivore","EN","Ses rayures sont aussi visibles sur sa peau, sous le pelage."],
+["🐆","Guépard","Acinonyx jubatus","m","Savane d’Afrique","1,4 m, 50 kg","Carnivore","VU","Il passe de 0 à 100 km/h en environ 3 secondes."],
+["🦓","Zèbre de Grévy","Equus grevyi","m","Steppes d’Afrique de l’Est","1,5 m, 400 kg","Herbivore","EN","Ses rayures gênent les mouches piqueuses."],
+["🦛","Hippopotame","Hippopotamus amphibius","m","Fleuves et lacs d’Afrique","1,5 m, 1 500 kg","Herbivore","VU","Sa sueur rougeâtre protège sa peau du soleil."],
+["🦥","Paresseux à trois doigts","Bradypus variegatus","m","Forêts d’Amérique du Sud","60 cm, 4 kg","Herbivore","LC","Il ne descend au sol qu’environ une fois par semaine."],
+["🦇","Pipistrelle commune","Pipistrellus pipistrellus","m","Europe, villes et forêts","4 cm, 6 g","Insectivore","LC","Elle peut avaler 3 000 moustiques en une nuit."],
+["🦦","Loutre de mer","Enhydra lutris","m","Côtes du Pacifique nord","1,2 m, 30 kg","Carnivore","EN","Elle garde une pierre favorite pour casser les coquillages."],
+["🦅","Aigle royal","Aquila chrysaetos","o","Montagnes de l’hémisphère nord","2,2 m d’envergure, 5 kg","Carnivore","LC","Sa vue est environ quatre fois plus fine que la nôtre."],
+["🦉","Grand-duc d’Europe","Bubo bubo","o","Falaises et forêts d’Eurasie","1,6 m d’envergure, 2,5 kg","Carnivore","LC","Il peut tourner la tête de 270 degrés."],
+["🦜","Ara rouge","Ara macao","o","Forêts tropicales d’Amérique","90 cm, 1 kg","Graines et fruits","LC","Il peut vivre plus de 50 ans."],
+["🦩","Flamant rose","Phoenicopterus roseus","o","Lagunes d’Europe, d’Afrique et d’Asie","1,4 m, 3 kg","Crustacés et algues","LC","Sa couleur rose vient des pigments de ses proies."],
+["🦚","Paon bleu","Pavo cristatus","o","Forêts d’Inde et du Sri Lanka","2 m avec la traîne, 5 kg","Omnivore","LC","Seul le mâle porte la grande traîne colorée."],
+["🐦","Colibri à gorge rubis","Archilochus colubris","o","Jardins et forêts d’Amérique du Nord","8 cm, 3 g","Nectar","LC","Ses ailes battent environ 50 fois par seconde."],
+["🦢","Cygne tuberculé","Cygnus olor","o","Lacs et rivières d’Europe","1,5 m, 10 kg","Herbivore","LC","Les couples restent souvent ensemble toute leur vie."],
+["🐧","Manchot empereur","Aptenodytes forsteri","o","Banquise de l’Antarctique","1,1 m, 30 kg","Poissons et calmars","NT","Le mâle couve l’œuf deux mois, sans manger, dans le froid."],
+["🦤","Dodo","Raphus cucullatus","o","Île Maurice, océan Indien","1 m, 15 kg","Fruits","EX","Il a disparu vers 1680, moins de 200 ans après sa découverte."],
+["🐢","Tortue géante des Galápagos","Chelonoidis niger","r","Îles Galápagos","1,2 m, 250 kg","Herbivore","VU","Elle peut dépasser 150 ans."],
+["🐊","Crocodile du Nil","Crocodylus niloticus","r","Fleuves et lacs d’Afrique","4,5 m, 500 kg","Carnivore","LC","Sa morsure est parmi les plus puissantes du règne animal."],
+["🦎","Caméléon commun","Chamaeleo chamaeleon","r","Pourtour méditerranéen","30 cm, 150 g","Insectivore","LC","Ses deux yeux bougent indépendamment l’un de l’autre."],
+["🐍","Cobra royal","Ophiophagus hannah","r","Forêts d’Asie du Sud","4 m, 6 kg","Serpents","VU","C’est le plus long serpent venimeux du monde."],
+["🦖","Dragon de Komodo","Varanus komodoensis","r","Îles d’Indonésie","3 m, 70 kg","Carnivore","EN","C’est le plus grand lézard du monde."],
+["🐸","Rainette aux yeux rouges","Agalychnis callidryas","a","Forêts humides d’Amérique centrale","7 cm, 15 g","Insectivore","LC","Elle ouvre ses yeux rouges d’un coup pour surprendre ses prédateurs."],
+["🦎","Axolotl","Ambystoma mexicanum","a","Lac Xochimilco, Mexique","25 cm, 200 g","Carnivore","CR","Il régénère ses pattes, son cœur et même des parties de son cerveau."],
+["🦈","Grand requin blanc","Carcharodon carcharias","p","Océans tempérés","5 m, 1 000 kg","Carnivore","VU","Il remplace ses dents tout au long de sa vie."],
+["🐠","Poisson-clown","Amphiprion ocellaris","p","Récifs coralliens d’Asie du Sud-Est","8 cm, 15 g","Omnivore","LC","Il vit au milieu des anémones de mer sans être piqué."],
+["🐙","Pieuvre commune","Octopus vulgaris","x","Mers tempérées et tropicales","1 m, 3 kg","Carnivore","LC","Elle a trois cœurs et du sang bleu."],
+["🦑","Calmar colossal","Mesonychoteuthis hamiltoni","x","Océan Austral, grandes profondeurs","10 m, 500 kg","Carnivore","DD","Ses yeux peuvent mesurer plus de 25 cm."],
+["🐝","Abeille mellifère","Apis mellifera","i","Presque partout dans le monde","1,5 cm, 0,1 g","Nectar et pollen","DD","Elle visite jusqu’à 2 000 fleurs par jour."],
+["🦋","Papillon monarque","Danaus plexippus","i","Amériques","10 cm d’envergure, 0,5 g","Nectar","EN","Il migre sur plus de 4 000 km."],
+["🐞","Coccinelle à sept points","Coccinella septempunctata","i","Jardins d’Europe et d’Asie","1 cm, 0,1 g","Pucerons","LC","Elle peut manger une centaine de pucerons par jour."]
+];
+const S={m:"Chat sauvage,Lynx boréal,Lynx pardelle,Puma,Jaguar,Léopard,Panthère des neiges,Panthère nébuleuse,Caracal,Serval,Ocelot,Margay,Chat de Pallas,Chat-pêcheur,Léopard de l’Amour,Otarie de Californie,Lion de mer de Steller,Phoque commun,Phoque gris,Éléphant de mer,Phoque de Weddell,Léopard de mer,Morse,Phoque moine de Méditerranée,Otarie à fourrure,Renard roux,Renard polaire,Fennec,Renard gris,Loup à crinière,Loup d’Abyssinie,Coyote,Chacal doré,Chacal à chabraque,Lycaon,Dhole,Chien viverrin,Raton laveur,Coati,Kinkajou,Panda roux,Ours brun,Ours noir américain,Ours à lunettes,Ours malais,Ours lippu,Grizzly,Blaireau européen,Glouton,Putois,Belette,Hermine,Martre des pins,Fouine,Loutre d’Europe,Loutre géante,Mouffette rayée,Mangouste,Suricate,Hyène tachetée,Hyène rayée,Protèle,Cerf élaphe,Chevreuil,Daim,Élan,Renne,Wapiti,Cerf de Virginie,Muntjac,Sanglier,Phacochère,Pécari à collier,Tapir terrestre,Tapir de Malaisie,Rhinocéros blanc,Rhinocéros noir,Rhinocéros indien,Rhinocéros de Java,Rhinocéros de Sumatra,Okapi,Buffle d’Afrique,Buffle d’eau,Bison d’Amérique,Bison d’Europe,Yack,Gaur,Banteng,Gnou bleu,Bubale,Topi,Impala,Gazelle de Thomson,Springbok,Oryx d’Arabie,Oryx gemsbok,Addax,Grand koudou,Éland du Cap,Nyala,Gazelle dorcas,Antilope saïga,Chamois,Bouquetin des Alpes,Mouflon,Chèvre des montagnes Rocheuses,Bœuf musqué,Dromadaire,Chameau de Bactriane,Lama,Alpaga,Guanaco,Vigogne,Cheval de Przewalski,Âne sauvage d’Afrique,Zèbre des plaines,Zèbre de montagne,Orang-outan de Bornéo,Bonobo,Gibbon à mains blanches,Siamang,Mandrill,Babouin olive,Gélada,Macaque japonais,Macaque de Barbarie,Singe-araignée,Singe hurleur roux,Capucin à face blanche,Ouistiti commun,Tamarin-lion doré,Saki à face blanche,Ouakari rouge,Nasique,Rhinopithèque doré,Colobe magistrat,Maki catta,Sifaka de Verreaux,Indri,Aye-aye,Loris lent,Tarsier des Philippines,Galago du Sénégal,Cercopithèque diane,Singe vervet,Castor d’Europe,Castor du Canada,Marmotte alpine,Écureuil roux,Écureuil gris,Tamia rayé,Chien de prairie,Porc-épic à crête,Capybara,Cobaye sauvage,Agouti,Paca,Chinchilla,Hamster d’Europe,Rat des moissons,Gerboise,Rat-taupe nu,Lemming,Ragondin,Loir gris,Hérisson d’Europe,Taupe d’Europe,Musaraigne étrusque,Lièvre d’Europe,Lapin de garenne,Lièvre arctique,Pika,Fourmilier géant,Tatou à neuf bandes,Pangolin géant,Oryctérope du Cap,Daman des rochers,Lamantin des Caraïbes,Dugong,Ornithorynque,Échidné à nez court,Diable de Tasmanie,Wombat commun,Wallaby de Bennett,Quokka,Opossum de Virginie,Phalanger volant,Écureuil volant,Dauphin d’Amazonie,Orque,Cachalot,Béluga,Narval,Marsouin commun,Rorqual commun,Baleine à bosse,Baleine franche australe,Baleine grise,Dauphin commun,Globicéphale noir,Roussette géante,Vampire commun",
+o:"Autruche d’Afrique,Émeu,Casoar à casque,Nandou,Kiwi austral,Kakapo,Perroquet gris du Gabon,Cacatoès à huppe jaune,Perruche ondulée,Inséparable rosegorge,Ara bleu,Ara hyacinthe,Toucan toco,Toucan à bec rouge,Calao rhinocéros,Martin-pêcheur d’Europe,Kookaburra rieur,Guêpier d’Europe,Huppe fasciée,Rollier d’Europe,Pic vert,Pic épeiche,Coucou gris,Hirondelle rustique,Martinet noir,Moineau domestique,Rouge-gorge familier,Mésange charbonnière,Mésange bleue,Rossignol philomèle,Merle noir,Grive musicienne,Pinson des arbres,Chardonneret élégant,Bouvreuil pivoine,Serin cini,Bruant jaune,Alouette des champs,Bergeronnette grise,Troglodyte mignon,Étourneau sansonnet,Geai des chênes,Pie bavarde,Corneille noire,Grand corbeau,Choucas des tours,Casse-noix moucheté,Jaseur boréal,Gobemouche noir,Fauvette à tête noire,Roitelet huppé,Sittelle torchepot,Grimpereau des jardins,Loriot d’Europe,Pie-grièche écorcheur,Ménure superbe,Paradisier de Raggiana,Jardinier satiné,Cardinal rouge,Geai bleu,Colibri d’Anna,Quetzal resplendissant,Coq de roche orange,Hoazin huppé,Condor des Andes,Vautour fauve,Gypaète barbu,Pygargue à tête blanche,Faucon pèlerin,Faucon crécerelle,Buse variable,Milan royal,Balbuzard pêcheur,Busard des roseaux,Épervier d’Europe,Autour des palombes,Harpie féroce,Messager sagittaire,Caracara huppé,Chouette hulotte,Chouette effraie,Harfang des neiges,Hibou moyen-duc,Chevêche d’Athéna,Chouette lapone,Engoulevent d’Europe,Pélican blanc,Cormoran huppé,Fou de Bassan,Frégate superbe,Albatros hurleur,Puffin des Anglais,Macareux moine,Guillemot de Troïl,Pingouin torda,Mouette rieuse,Goéland argenté,Sterne arctique,Grand labbe,Huîtrier pie,Avocette élégante,Courlis cendré,Bécasse des bois,Vanneau huppé,Cigogne blanche,Cigogne noire,Marabout d’Afrique,Ibis sacré,Ibis rouge,Spatule blanche,Héron cendré,Aigrette garzette,Butor étoilé,Grue cendrée,Grue couronnée,Foulque macroule,Poule d’eau,Canard colvert,Canard mandarin,Eider à duvet,Oie cendrée,Bernache du Canada,Cygne noir,Cygne chanteur,Manchot royal,Manchot de Humboldt,Manchot papou,Grand pingouin,Faisan de Colchide,Perdrix rouge,Dindon sauvage,Pintade de Numidie,Tétras lyre,Grand tétras,Lagopède alpin,Paon spicifère",
+r:"Tortue luth,Tortue verte,Tortue imbriquée,Tortue caouanne,Tortue d’Hermann,Cistude d’Europe,Tortue à tempes rouges,Tortue léopard,Tortue radiée,Tortue alligator,Matamata,Crocodile marin,Crocodile américain,Alligator du Mississippi,Alligator de Chine,Caïman noir,Caïman à lunettes,Gavial du Gange,Iguane vert,Iguane marin,Iguane terrestre des Galápagos,Basilic à casque,Agame barbu,Lézard à collerette,Dragon volant,Gecko léopard,Gecko tokay,Gecko diurne de Madagascar,Lézard des murailles,Lézard vert,Lézard ocellé,Orvet fragile,Varan du Nil,Varan des steppes,Varan arboricole,Monstre de Gila,Moloch,Caméléon de Parson,Caméléon panthère,Python royal,Python réticulé,Python molure,Anaconda vert,Boa constricteur,Couleuvre à collier,Couleuvre d’Esculape,Vipère aspic,Vipère péliade,Crotale diamantin,Mamba noir,Mamba vert,Cobra cracheur,Naja égyptien,Fer-de-lance,Taïpan du désert,Serpent corail,Couleuvre vipérine,Sphénodon",
+a:"Salamandre tachetée,Triton crêté,Triton alpestre,Salamandre géante du Japon,Protée,Grenouille rousse,Grenouille verte,Rainette verte,Crapaud commun,Crapaud calamite,Crapaud géant,Sonneur à ventre jaune,Alyte accoucheur,Pélobate brun,Ouaouaron,Dendrobate bleu,Dendrobate à tapirer,Grenouille de verre,Rainette de White,Grenouille goliath,Rainette volante de Wallace,Cécilie aquatique,Pipa du Surinam,Xénope lisse,Grenouille tomate",
+p:"Requin-baleine,Requin-marteau halicorne,Requin tigre,Requin bouledogue,Requin pèlerin,Requin-nourrice,Requin du Groenland,Requin-citron,Requin gris de récif,Raie manta géante,Pastenague commune,Raie aigle,Poisson-scie,Torpille marbrée,Thon rouge,Espadon,Marlin bleu,Voilier de l’Atlantique,Barracuda,Mérou géant,Murène,Hippocampe moucheté,Poisson-lune,Poisson-ange empereur,Poisson-papillon,Poisson-chirurgien bleu,Poisson-perroquet,Poisson-pierre,Poisson-lion,Poisson-globe,Baudroie abyssale,Poisson-vipère,Cœlacanthe,Dipneuste australien,Anguille européenne,Saumon atlantique,Truite fario,Brochet,Perche commune,Carpe commune,Silure glane,Esturgeon,Piranha à ventre rouge,Arapaïma,Anguille électrique,Tétra néon,Poisson combattant,Guppy,Poisson rouge,Carpe koï,Épinoche,Poisson-chat,Poisson-couteau,Lamproie marine,Vairon",
+i:"Libellule empereur,Demoiselle,Mante religieuse,Phasme,Criquet pèlerin,Sauterelle verte,Grillon champêtre,Cigale grise,Punaise verte,Cétoine dorée,Scarabée rhinocéros,Hanneton commun,Lucane cerf-volant,Scarabée Goliath,Scarabée sacré,Luciole,Paon-du-jour,Vulcain,Machaon,Morpho bleu,Sphinx tête de mort,Bombyx du mûrier,Grand paon de nuit,Moustique tigre,Mouche domestique,Frelon asiatique,Frelon européen,Bourdon terrestre,Fourmi rouge,Fourmi coupeuse de feuilles,Termite,Perce-oreille,Puceron,Éphémère,Fourmi-lion,Carabe doré",
+x:"Méduse-lune,Méduse crinière de lion,Guêpe de mer,Physalie,Corail cerveau,Anémone de mer,Étoile de mer commune,Oursin violet,Concombre de mer,Crabe tourteau,Crabe royal du Kamtchatka,Homard européen,Langouste rouge,Crevette-mante,Bernard-l’ermite,Nautile,Seiche commune,Argonaute,Calmar commun,Éponge de mer,Krill,Limule,Huître creuse,Escargot de Bourgogne,Ormeau,Cône géographique,Tridacne géant,Moule commune,Mygale Goliath,Scorpion empereur,Veuve noire,Épeire diadème,Araignée-loup"};
+for(const k in S)S[k].split(",").forEach(n=>D.push(["",n,"",k,"","","","",""]));
+const CD={m:"Les mammifères allaitent leurs petits et ont généralement des poils. On les trouve sur tous les continents et dans tous les océans.",o:"Les oiseaux ont des plumes et pondent des œufs. Presque tous volent, et beaucoup migrent sur de très longues distances.",r:"Les reptiles ont la peau couverte d’écailles et dépendent de la chaleur de leur environnement pour réguler leur température.",a:"Les amphibiens vivent entre l’eau et la terre. Leur peau fine absorbe l’eau et l’air, ce qui les rend très sensibles à la pollution.",p:"Les poissons respirent grâce à des branchies et vivent dans l’eau douce ou salée, des rivières aux fosses océaniques.",i:"Les insectes ont six pattes et un corps en trois parties. C’est le groupe animal qui compte le plus d’espèces.",x:"Ce groupe réunit des animaux sans squelette interne : mollusques, crustacés, méduses, coraux, araignées et bien d’autres."};
+const CG={m:"🦁",o:"🦅",r:"🐍",a:"🐸",p:"🐠",i:"🦋",x:"🐙"};
+const DF={m:"🐕",o:"🐦",r:"🦎",a:"🦎",p:"🐟",i:"🐛",x:"🐚"};
+const R={
+m:[[/baleine|rorqual|cachalot|orque|dauphin|béluga|narval|marsouin|globicéphale/,"🐋"],[/phoque|otarie|morse|lion de mer|éléphant de mer|léopard de mer|lamantin|dugong/,"🦭"],[/raton|coati|kinkajou/,"🦝"],[/castor|marmotte|écureuil|tamia|rat(?!on)|lemming|hamster|gerboise|cobaye|agouti|paca|chinchilla|loir|ragondin|capybara|porc-épic|chien de prairie/,"🐿️"],[/lièvre|lapin|pika/,"🐇"],[/hérisson|pangolin|tatou|fourmilier|oryctérope|échidné/,"🦔"],[/chauve|roussette|vampire|pipistrelle/,"🦇"],[/loutre|belette|hermine|martre|fouine|putois|glouton|blaireau|mouffette/,"🦦"],[/panda/,"🐼"],[/singe|macaque|babouin|mandrill|gibbon|siamang|orang|bonobo|ouistiti|tamarin|saki|ouakari|nasique|rhinopithèque|colobe|maki|sifaka|indri|aye-aye|loris|tarsier|galago|cercopithèque|gélada|capucin/,"🐒"],[/kangourou|wallaby|quokka|wombat|opossum|phalanger|diable/,"🦘"],[/ours|grizzly/,"🐻"],[/renard|fennec/,"🦊"],[/loup|chacal|coyote|lycaon|dhole|chien|hyène|protèle/,"🐺"],[/lynx|chat|puma|jaguar|léopard|panthère|caracal|serval|ocelot|margay/,"🐆"],[/rhinocéros/,"🦏"],[/buffle|bison|yack|gaur|banteng|bœuf/,"🦬"],[/sanglier|phacochère|pécari|tapir/,"🐗"],[/éland|koudou|nyala|gnou|bubale|topi|impala|gazelle|springbok|oryx|addax|antilope|chamois|bouquetin|mouflon|chèvre|okapi/,"🐐"],[/cerf|chevreuil|daim|élan|renne|wapiti|muntjac/,"🦌"],[/chameau|dromadaire/,"🐪"],[/lama|alpaga|guanaco|vigogne/,"🦙"],[/cheval|âne|zèbre/,"🐴"]],
+o:[[/aigle|vautour|faucon|buse|milan|busard|épervier|autour|harpie|pygargue|gypaète|condor|balbuzard|caracara|messager/,"🦅"],[/chouette|hibou|harfang|chevêche|grand-duc/,"🦉"],[/perroquet|^ara|cacatoès|perruche|inséparable|kakapo/,"🦜"],[/canard|eider|oie|bernache|poule d’eau|foulque/,"🦆"],[/cygne/,"🦢"],[/manchot|pingouin/,"🐧"],[/paon|paradisier|ménure/,"🦚"],[/faisan|perdrix|dindon|pintade|tétras|lagopède|coq/,"🐓"],[/flamant/,"🦩"],[/autruche|émeu|casoar|nandou|kiwi/,"🦤"]],
+r:[[/tortue|cistude|matamata/,"🐢"],[/crocodile|alligator|caïman|gavial/,"🐊"],[/python|boa|anaconda|cobra|mamba|naja|crotale|taïpan|fer-de-lance|vipère|couleuvre|serpent|orvet/,"🐍"]],
+a:[[/grenouille|rainette|crapaud|dendrobate|ouaouaron|alyte|sonneur|pélobate|xénope|pipa/,"🐸"]],
+p:[[/requin/,"🦈"],[/globe/,"🐡"],[/clown|ange|papillon|chirurgien|perroquet|lion|pierre/,"🐠"]],
+i:[[/papillon|paon|vulcain|machaon|morpho|sphinx|bombyx/,"🦋"],[/abeille|bourdon|frelon/,"🐝"],[/fourmi|termite/,"🐜"],[/moustique/,"🦟"],[/mouche/,"🪰"],[/scarabée|hanneton|lucane|cétoine|carabe|luciole/,"🪲"],[/criquet|sauterelle|grillon|mante|phasme/,"🦗"]],
+x:[[/méduse|physalie|guêpe/,"🪼"],[/homard|langouste/,"🦞"],[/crabe|bernard|limule|krill/,"🦀"],[/crevette/,"🦐"],[/corail|anémone|éponge/,"🪸"],[/nautile|seiche|calmar|argonaute/,"🦑"],[/escargot|ormeau|cône/,"🐌"],[/huître|moule|tridacne/,"🦪"],[/scorpion/,"🦂"],[/mygale|veuve|épeire|araignée/,"🕷️"]]};
+const IDX={},cn={};
+D.forEach((a,i)=>{
+  if(!a[0]){const n=a[1].toLowerCase();a[0]=DF[a[3]];for(const[r,e]of R[a[3]])if(r.test(n)){a[0]=e;break}}
+  cn[a[3]]=(cn[a[3]]||0)+1;a[9]=cn[a[3]];(IDX[a[3]]=IDX[a[3]]||[]).push(i);
+});
+const IC={
+m:'<svg viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.05C6.5 17.5 4.5 16.8 4.5 16A3.5 3.5 0 0 1 5.5 10Z"/></svg>',
+o:'<svg viewBox="0 0 24 24"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3"/><path d="M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></svg>',
+r:'<svg viewBox="0 0 24 24"><path d="M4 16a8 7 0 0 1 16 0Z"/><path d="M8 16v3M16 16v3M12 9v7"/><circle cx="21" cy="12" r="1.5"/></svg>',
+a:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M4 16c0-4 3-6 8-6s8 2 8 6c0 2-2 3-4 3H8c-2 0-4-1-4-3Z"/></svg>',
+p:'<svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 14-2l4-3v10l-4-3c-5 4-11 3-14-2Z"/><path d="M8 11h.01"/></svg>',
+i:'<svg viewBox="0 0 24 24"><path d="M12 12C8 5 3 6 4 11c1 3 5 3 8 1Z"/><path d="M12 12c4-7 9-6 8-1-1 3-5 3-8 1Z"/><path d="M12 12c-4 1-6 4-5 7 2 1 4-1 5-4ZM12 12c4 1 6 4 5 7-2 1-4-1-5-4Z"/></svg>',
+x:'<svg viewBox="0 0 24 24"><path d="M12 20 4 10a8 8 0 0 1 16 0Z"/><path d="M12 20V6M12 20 8 7M12 20l4-13"/></svg>'};
+const CC={m:"#B7791F",o:"#2B6CB0",r:"#2F855A",a:"#0F766E",p:"#4F46E5",i:"#BE185D",x:"#7C3AED"};
+const RN={NA:"Amérique du Nord",SA:"Amérique du Sud",EU:"Europe",AF:"Afrique",AS:"Asie",OC:"Océanie",AN:"Antarctique",AR:"Arctique",MA:"océan Atlantique",MP:"océan Pacifique",MI:"océan Indien"};
+const LAND={
+NA:[[[-168,66],[-140,70],[-120,72],[-95,72],[-80,73],[-62,60],[-55,50],[-67,44],[-76,36],[-81,25],[-97,26],[-97,18],[-87,21],[-83,9],[-78,8],[-90,14],[-105,20],[-112,30],[-125,40],[-124,48],[-135,58],[-150,60],[-165,60]],[[-73,78],[-55,83],[-20,82],[-20,70],[-43,60],[-55,67]]],
+SA:[[[-80,9],[-72,12],[-62,10],[-50,0],[-35,-5],[-39,-15],[-48,-26],[-58,-35],[-65,-42],[-68,-54],[-74,-50],[-73,-37],[-71,-18],[-81,-6],[-80,-1]]],
+EU:[[[-10,36],[-9,43],[-1,46],[-5,48],[3,51],[8,54],[10,58],[5,62],[15,69],[28,71],[40,67],[40,56],[30,46],[28,41],[24,36],[15,38],[6,43],[-5,36]]],
+AF:[[[-17,21],[-10,30],[-5,36],[10,37],[32,31],[35,28],[43,12],[51,12],[40,-3],[40,-15],[35,-25],[27,-34],[18,-34],[12,-17],[9,-1],[9,4],[-8,4],[-17,14]],[[44,-13],[50,-15],[47,-25],[43,-22]]],
+AS:[[[40,67],[60,70],[100,77],[140,72],[170,69],[180,65],[160,58],[142,52],[135,43],[129,35],[122,30],[121,22],[108,18],[106,10],[100,13],[104,1],[98,8],[92,22],[80,10],[73,20],[67,25],[57,25],[59,22],[52,16],[43,12],[35,28],[36,36],[26,40],[40,45],[40,56]],[[95,5],[104,-2],[106,-6],[100,-1]],[[109,1],[117,7],[119,1],[114,-4]],[[130,31],[141,35],[142,43],[141,45],[135,35]]],
+OC:[[[114,-22],[122,-18],[131,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[141,-38],[131,-31],[115,-34]],[[172,-35],[178,-38],[174,-41],[167,-46]],[[131,-1],[141,-3],[150,-10],[141,-9]]],
+AN:[[[-180,-72],[-60,-64],[0,-70],[80,-68],[180,-72],[180,-90],[-180,-90]]],
+AR:[[[-180,90],[180,90],[180,78],[-180,78]]]};
+const SEA={MA:[[120,30,75,115]],MI:[[220,70,70,70]],MP:[[0,35,100,105],[310,35,50,105]]};
+const pp=a=>"M"+a.map(([x,y])=>(x+180)+","+(90-y)).join("L")+"Z";
+const RG={"Lion":"AF,AS","Éléphant d’Afrique":"AF","Panda géant":"AS","Loup gris":"NA,EU,AS","Ours polaire":"AR","Girafe":"AF","Koala":"OC","Kangourou roux":"OC","Grand dauphin":"MA,MP,MI","Baleine bleue":"MA,MP,MI","Chimpanzé":"AF","Gorille des montagnes":"AF","Tigre":"AS","Guépard":"AF,AS","Zèbre de Grévy":"AF","Hippopotame":"AF","Paresseux à trois doigts":"SA","Pipistrelle commune":"EU,AF,AS","Loutre de mer":"MP,NA,AS","Aigle royal":"NA,EU,AS,AF","Grand-duc d’Europe":"EU,AS,AF","Ara rouge":"SA,NA","Flamant rose":"AF,EU,AS","Paon bleu":"AS","Colibri à gorge rubis":"NA","Cygne tuberculé":"EU,AS","Manchot empereur":"AN","Dodo":"MI,AF","Tortue géante des Galápagos":"SA,MP","Crocodile du Nil":"AF","Caméléon commun":"EU,AF,AS","Cobra royal":"AS","Dragon de Komodo":"AS","Rainette aux yeux rouges":"NA,SA","Axolotl":"NA","Grand requin blanc":"MA,MP,MI","Poisson-clown":"MP,MI,OC","Pieuvre commune":"MA,MP,MI","Calmar colossal":"AN","Abeille mellifère":"EU,AF,AS","Papillon monarque":"NA,SA","Coccinelle à sept points":"EU,AS"};
+const RL=[
+["AF",/gnou|bubale|topi|impala|springbok|gemsbok|addax|koudou|éland|nyala|okapi|buffle d’afrique|phacochère|rhinocéros (blanc|noir)|suricate|hyène|protèle|lycaon|mandrill|babouin|gélada|vervet|cercopithèque|galago|pangolin géant|oryctérope|daman|caracal|serval|abyssinie|autruche|messager|marabout|pintade|grue couronnée|ibis sacré|mamba|cracheur|naja|varan du nil|radiée|diurne|maki|sifaka|indri|aye-aye|perroquet gris|bonobo|mangouste|scarabée goliath|zèbre|âne sauvage|dorcas|thomson|sacré/],
+["EU",/d’europe|européen|des alpes|alpin|chevreuil|daim|élaphe|sanglier|blaireau|hermine|putois|belette|martre|fouine|hérisson|taupe d’|étrusque|lièvre|lapin de garenne|loir|marmotte|chamois|bouquetin|mouflon|renard roux|boréal|cistude|hermann|muraille|lézard (vert|ocellé)|orvet|couleuvre (à collier|d’esculape|vipérine)|vipère|salamandre tachetée|triton|grenouille (rousse|verte)|rainette verte|crapaud (commun|calamite)|sonneur|alyte|pélobate|rouge-gorge|mésange|rossignol|merle|grive|pinson|chardonneret|bouvreuil|serin|bruant|alouette|bergeronnette|troglodyte|étourneau|geai des|pie bavarde|corneille|choucas|casse-noix|jaseur|gobemouche|fauvette|roitelet|sittelle|grimpereau|loriot|pie-grièche|pic (vert|épeiche)|coucou|hirondelle|martinet|moineau|guêpier|huppe|rollier|vautour fauve|gypaète|faucon|buse|milan|busard|épervier|autour|balbuzard|hulotte|effraie|lapone|moyen-duc|chevêche|engoulevent|cigogne|héron|aigrette|butor|grue cendrée|foulque|poule d’eau|colvert|oie cendrée|cygne chanteur|perdrix|faisan|tétras|truite|brochet|perche|carpe commune|silure|esturgeon|vairon|épinoche|anguille européenne|libellule|demoiselle|mante religieuse|sauterelle verte|grillon|cigale|punaise|cétoine|hanneton|lucane|luciole|paon-du-jour|vulcain|machaon|sphinx|bombyx|grand paon|frelon européen|bourdon|perce-oreille|puceron|éphémère|fourmi-lion|carabe|bourgogne|tourteau|épeire|chat sauvage/],
+["NA",/américain|ours noir|puma|grizzly|coyote|raton|mouffette|wapiti|virginie|bison d’amérique|montagnes rocheuses|bœuf musqué|castor du canada|écureuil gris|tamia|chien de prairie|opossum|gila|crotale|alligator du|cardinal|geai bleu|colibri d’anna|pygargue|dindon|bernache|ouaouaron|quetzal/],
+["SA",/jaguar|ocelot|margay|à lunettes|tapir terrestre|pécari|lama|alpaga|guanaco|vigogne|chinchilla|agouti|paca|capybara|cobaye|singe-araignée|hurleur|capucin|ouistiti|tamarin|saki|ouakari|amazonie|fourmilier|tatou|nandou|condor|harpie|toucan|ara (bleu|hyacinthe)|hoazin|coq de roche|iguane (vert|marin|terrestre)|basilic|anaconda|boa|caïman|dendrobate|piranha|arapaïma|électrique|tétra|fer-de-lance|matamata|mygale|ragondin|kinkajou|coati|vampire|pipa|grenouille de verre/],
+["AS",/orang|gibbon|siamang|japonais|rhinopithèque|colobe|nasique|loris|tarsier|yack|gaur|banteng|buffle d’eau|rhinocéros (indien|de java|de sumatra)|ours (malais|lippu)|panthère|amour|pêcheur|pallas|dhole|viverrin|panda roux|muntjac|saïga|bactriane|cobra|python (molure|réticulé)|gavial|dragon volant|tokay|salamandre géante|combattant|koï|asiatique|moustique tigre|calao|spicifère|dromadaire|de chine/],
+["OC",/wallaby|quokka|wombat|diable de|ornithorynque|échidné|phalanger|émeu|casoar|kiwi|kakapo|kookaburra|cacatoès|ondulée|ménure|jardinier|paradisier|agame|collerette|moloch|taïpan|sphénodon/],
+["AR",/renne|lemming|harfang|renard polaire|morse|narval|béluga|lièvre arctique|glouton|sterne arctique|labbe|bœuf musqué/],
+["AN",/léopard de mer|weddell|manchot|krill|éléphant de mer/],
+["MA,MP,MI",/baleine|rorqual|cachalot|orque|dauphin|globicéphale|requin|raie |raie$|torpille|thon|espadon|marlin|voilier|barracuda|mérou|murène|hippocampe|poisson-(lune|ange|papillon|chirurgien|perroquet|pierre|lion|globe|vipère|scie)|baudroie|méduse|guêpe de mer|physalie|corail|anémone|étoile de mer|oursin|concombre de mer|crabe|crevette|langouste|nautile|seiche|calmar|argonaute|éponge|limule|tridacne|cône|ormeau|otarie|phoque|lamantin|dugong|tortue (luth|verte|imbriquée|caouanne)|cœlacanthe|marsouin|pastenague/]];
+D.forEach(a=>{
+  const n=a[1].toLowerCase();let s=RG[a[1]]?RG[a[1]].split(","):[];
+  if(!RG[a[1]])RL.forEach(([c,r])=>{if(r.test(n))s.push(...c.split(","))});
+  a[10]=[...new Set(s)];
+});
+function mapHtml(a){
+  const r=a[10];if(!r.length)return`<p class="mt">Répartition non renseignée pour cet animal.</p>`;
+  const on=new Set(r);
+  const sea=Object.entries(SEA).flatMap(([k,L])=>L.map(([x,y,w,hh])=>`<rect class="sea${on.has(k)?" on":""}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="8"/>`)).join("");
+  const land=Object.entries(LAND).map(([k,L])=>`<path class="ld${k==="AR"?" ar":""}${on.has(k)?" on":""}" d="${L.map(pp).join("")}"/>`).join("");
+  const sea2=["MA","MP","MI"].some(k=>on.has(k));
+  return`<h3 class="mh">Où vit-il ?</h3><svg class="map" viewBox="0 0 360 180" role="img" aria-label="Carte de répartition">${sea}${land}</svg><p class="mt">${r.map(k=>RN[k]).join(", ")}. Répartition principale, simplifiée.</p>`;
+}
+let found=new Set(),cat="",q="",P={},SM=null,scan=false,ID=null,X=[],FC={},N0=D.length;
+try{found=new Set(JSON.parse(localStorage.getItem("zoodex")||"[]"));P=JSON.parse(localStorage.getItem("zoodexP")||"{}")}catch(e){}
+try{X=JSON.parse(localStorage.getItem("zoodexC")||"[]");FC=JSON.parse(localStorage.getItem("zoodexF")||"{}")}catch(e){X=[];FC={}}
+const save=()=>{try{X.forEach((x,k)=>{x.photo=P[N0+k]||""});const Pb={};for(const k in P)if(+k<N0)Pb[k]=P[k];localStorage.setItem("zoodex",JSON.stringify([...found].filter(i=>i<N0)));localStorage.setItem("zoodexP",JSON.stringify(Pb));localStorage.setItem("zoodexC",JSON.stringify(X));return true}catch(e){return false}};
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const $=id=>document.getElementById(id);
+const pad=a=>String(a[9]).padStart(3,"0");
+const cntOf=k=>IDX[k].filter(i=>found.has(i)).length;
+function home(){
+  const t=N0,f=[...found].filter(i=>i<N0).length;
+  $("view").innerHTML=`<section class="pc"><div class="big">${Math.round(f/t*100)}<small> %</small></div><div class="lbl">${f} sur ${t} animaux observés</div><div class="bar"><i style="width:${f/t*100}%"></i></div></section>
+  ${SM?`<button class="scanbtn" id="gos"><svg viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg><div><b>Identifier un animal</b><span>Prends une photo, l’IA te dit ce que c’est</span></div></button>`:""}
+  <div class="cats">${Object.keys(CL).map(k=>{const n=cntOf(k),m=IDX[k].length;return`<button class="cat" data-k="${k}" style="--c:${CC[k]}"><span class="gl">${IC[k]}</span><b>${CL[k]}</b><span class="n">${n} / ${m}</span><span class="p">${Math.round(n/m*100)} %</span><div class="bar"><i style="width:${n/m*100}%"></i></div></button>`}).join("")}${X.length?`<button class="cat" data-k="z" style="--c:#475569;grid-column:1/-1"><span class="gl">${IC.x}</span><b>Ma collection à part</b><span class="n">${X.length} animal${X.length>1?"aux":""} hors liste, ajoutés lors d’une prochaine mise à jour</span></button>`:""}</div>
+  <button class="reset" id="reset">Effacer ma progression</button>`;
+}
+function grid(){
+  const nq=norm(q.trim()),out=[];
+  IDX[cat].forEach(i=>{
+    const a=D[i],g=found.has(i)||!!a[11];
+    if(nq&&!norm(a[1]+" "+a[2]+" "+a[4]).includes(nq))return;
+    out.push(`<button class="t" data-i="${i}"><span class="sq">${P[i]?`<img src="${P[i]}" alt="">`:`<span class="${g?"":"sil"}">${a[0]}</span>`}</span><span class="no">#${pad(a)}</span><span class="nm${g?"":" bl"}">${a[1]}</span></button>`);
+  });
+  $("grid").innerHTML=out.join("")||`<p class="empty">Aucun animal trouvé.</p>`;
+  $("cnt").textContent=cat==="z"?IDX.z.length+" animaux":cntOf(cat)+" / "+IDX[cat].length;
+}
+function draw(){cat?grid():scan?0:home()}
+function route(){
+  const k=location.hash.slice(1);cat=(CL[k]||k==="z")?k:"";scan=k==="scan";q="";close();
+  $("bk").hidden=!(cat||scan);$("ttl").textContent=cat?(CL[cat]||"Ma collection à part"):scan?"Identifier":"Zoodex";$("cnt").textContent="";
+  if(cat){$("view").innerHTML=`<input type="search" id="q" placeholder="Chercher dans cette catégorie…" aria-label="Rechercher"><div class="grid" id="grid"></div>`}
+  scan?scanView():draw();window.scrollTo(0,0);
+}
+function sheet(i,msg){
+  const a=D[i],g=found.has(i)||!!a[11],full=!!a[4];
+  const hero=P[i]?`<img class="hero sqp" src="${P[i]}" alt="${a[1]}">`:`<div class="hero ph"><span class="${g?"":"sil"}">${a[0]}</span></div>`;
+  $("sheet").innerHTML=`${hero}<div class="no2">${CL[a[3]]}, #${pad(a)}</div><h2>${a[1]}</h2>${a[2]&&g?`<div class="lat">${a[2]}</div>`:""}
+  ${full&&g?`<span class="pill ${a[7]}">${ST[a[7]]}</span><dl><dt>Habitat</dt><dd>${a[4]}</dd><dt>Taille et poids</dt><dd>${a[5]}</dd><dt>Régime</dt><dd>${a[6]}</dd></dl>`:""}
+  <p class="desc">${full&&g?a[8]+" ":""}${CD[a[3]]}</p>
+  ${full&&!g?`<p class="desc">Marque cet animal comme observé pour afficher sa fiche complète.</p>`:""}
+  ${SM&&g&&!a[4]?`<button class="btn alt" id="aif" data-i="${i}">Compléter la fiche avec l’IA</button>`:""}${mapHtml(a)}<div class="row"><label class="btn alt" for="cam">Prendre une photo</label><label class="btn alt" for="gal">Choisir dans la galerie</label></div>
+  <input id="cam" type="file" accept="image/*" capture="environment" hidden data-i="${i}"><input id="gal" type="file" accept="image/*" hidden data-i="${i}">
+  ${msg?`<p class="desc">${msg}</p>`:""}
+  ${P[i]?`<button class="btn alt" id="rmp" data-i="${i}">Retirer la photo</button>`:a[11]?"":`<button class="btn" id="obs" data-i="${i}">${g?"Retirer des observés":"Marquer comme observé"}</button>`}
+  ${a[11]?`<button class="btn alt" id="xdel" data-i="${i}">Retirer de ma collection</button>`:""}<button class="btn alt" id="close">Fermer</button>`;
+  $("ov").classList.add("on");$("sheet").classList.add("on");lock(true);
+}
+let sy=0;
+function lock(on){
+  const b=document.body;
+  if(on&&!b.classList.contains("lk")){sy=window.scrollY;b.style.top=-sy+"px";b.classList.add("lk")}
+  else if(!on&&b.classList.contains("lk")){b.classList.remove("lk");b.style.top="";window.scrollTo(0,sy)}
+}
+function close(){$("ov").classList.remove("on");$("sheet").classList.remove("on");lock(false)}
+document.addEventListener("click",e=>{
+  const t=e.target,c=t.closest(".cat"),tile=t.closest(".t");
+  if(c){location.hash=c.dataset.k;return}
+  if(tile){sheet(+tile.dataset.i);return}
+  if(t.id==="bk"){location.hash="";return}
+  if(t.id==="close"||t.id==="ov"){close();return}
+  const i=+t.dataset.i;
+  if(t.id==="obs"){found.has(i)?found.delete(i):found.add(i);save();sheet(i);draw();return}
+  if(t.id==="rmp"){delete P[i];save();sheet(i);draw();return}
+  if(t.id==="reset"){
+    if(t.dataset.ask){found.clear();P={};X.forEach((x,k)=>{if(x.photo)P[N0+k]=x.photo});save();draw()}
+    else{t.dataset.ask=1;t.textContent="Toucher encore pour tout effacer"}
+  }
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;grid()}});
+document.addEventListener("change",e=>{
+  if(e.target.id!=="cam"&&e.target.id!=="gal")return;
+  const i=+e.target.dataset.i,f=e.target.files[0];if(!f)return;
+  const im=new Image();im.onload=()=>edOpen(i,im);im.src=URL.createObjectURL(f);
+});
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const SPEC=`{"animal":true,"nom":"nom commun en français","latin":"nom scientifique","categorie":"m|o|r|a|p|i|x","confiance":"haute|moyenne|faible","description":"2 phrases en français","habitat":"une phrase","taille":"taille et poids typiques, ex : 1,2 m, 190 kg","regime":"régime alimentaire","statut":"LC|NT|VU|EN|CR|DD|EX (liste rouge UICN)","fait":"une anecdote vraie en une phrase","regions":["codes parmi NA,SA,EU,AF,AS,OC,AN,AR,MA,MP,MI"],"autres":["deux autres hypothèses possibles"]}`;
+const KEYS=`Catégories : m mammifère, o oiseau, r reptile, a amphibien, p poisson, i insecte, x autre invertébré. Régions : NA Amérique du Nord, SA Amérique du Sud, EU Europe, AF Afrique, AS Asie, OC Océanie, AN Antarctique, AR Arctique, MA océan Atlantique, MP océan Pacifique, MI océan Indien. Si une donnée est incertaine, écris "Non précisé".`;
+const PROMPT=()=>`Tu es zoologiste. Identifie l’animal principal de la photo. Base de référence du Zoodex : ${D.slice(0,N0).map(a=>a[1]).join(", ")}. Si l’animal correspond à une entrée de cette base, écris dans "nom" exactement le nom de l’entrée ; sinon donne son nom commun français. Réponds uniquement avec un objet JSON, sans texte autour, de la forme : ${SPEC}. ${KEYS} S’il n’y a aucun animal visible, réponds {"animal":false}. Si tu hésites, baisse la confiance et propose des hypothèses dans "autres".`;
+const errMsg=x=>({not_granted:"Autorisation refusée : l’analyse par IA n’a pas été lancée.",rate_limited:"Trop de demandes. Réessaie dans un instant.",images_unavailable:"L’envoi d’images n’est pas disponible ici."})[x&&x.code]||"L’analyse a échoué. Réessaie dans un instant.";
+const saveF=()=>{try{localStorage.setItem("zoodexF",JSON.stringify(FC))}catch(e){}};
+function emoOf(c,n){n=n.toLowerCase();for(const[r,e]of R[c])if(r.test(n))return e;return DF[c]}
+function applyFiche(i,o){
+  const a=D[i],reg=(Array.isArray(o.regions)?o.regions:[]).filter(k=>RN[k]);
+  a[2]=esc(o.latin||a[2]||"");a[4]=esc(o.habitat||a[4]||"Non précisé");a[5]=esc(o.taille||a[5]||"Non précisée");a[6]=esc(o.regime||a[6]||"Non précisé");
+  a[7]=ST[o.statut]?o.statut:(a[7]||"DD");
+  a[8]=esc([o.description,o.fait].filter(Boolean).join(" ")||a[8]||"");
+  if(reg.length)a[10]=[...new Set(reg)];
+  FC[a[1]]={latin:a[2],habitat:a[4],taille:a[5],regime:a[6],statut:a[7],fait:a[8],regions:a[10]};saveF();
+}
+function buildX(){
+  D.length=N0;Object.keys(P).forEach(k=>{if(+k>=N0)delete P[k]});
+  X.forEach((x,k)=>{
+    const i=N0+k,c=CL[x.cat]?x.cat:"x",reg=(Array.isArray(x.regions)?x.regions:[]).filter(g=>RN[g]);
+    D.push([emoOf(c,String(x.nom||"")),esc(x.nom||"Sans nom"),esc(x.latin||""),c,esc(x.habitat||"Non précisé"),esc(x.taille||"Non précisée"),esc(x.regime||"Non précisé"),ST[x.statut]?x.statut:"DD",esc([x.description,x.fait].filter(Boolean).join(" ")),k+1,[...new Set(reg)],1]);
+    if(x.photo)P[i]=x.photo;
+  });
+  IDX.z=X.map((_,k)=>N0+k);
+}
+function migrate(){
+  const n=X.length;
+  X=X.filter(x=>{const i=matchAnimal(x,true);if(i<0||i>=N0)return true;
+    found.add(i);if(x.photo&&!P[i])P[i]=x.photo;if(!D[i][4])applyFiche(i,x);return false});
+  return X.length!==n;
+}
+D.forEach(a=>{const f=FC[a[1]];if(f&&!a[4]){a[2]=f.latin||"";a[4]=f.habitat;a[5]=f.taille;a[6]=f.regime;a[7]=f.statut;a[8]=f.fait;if(f.regions&&f.regions.length)a[10]=f.regions}});
+const moved=migrate();buildX();if(moved)save();
+async function aiFiche(i,btn){
+  if(!SM)return;const a=D[i];btn.disabled=true;btn.textContent="Génération de la fiche…";
+  try{applyFiche(i,await SM.json(`Tu es zoologiste. Fais la fiche de l’animal « ${a[1]} » (catégorie : ${CL[a[3]]}). Réponds uniquement avec un objet JSON, sans texte autour, de la forme : ${SPEC}. ${KEYS}`,{modelTier:"quick"}));sheet(i)}
+  catch(x){sheet(i,errMsg(x))}
+}
+async function nameSearch(){
+  const v=$("nmi").value.trim().slice(0,80);if(!v||!SM)return;
+  const out=$("scr");out.innerHTML=`<p class="desc">Recherche de « ${esc(v)} »…</p>`;
+  try{showId(await SM.json(`Tu es zoologiste. Fais la fiche de l’animal « ${v} » (nom courant ou scientifique). Réponds uniquement avec un objet JSON, sans texte autour, de la forme : ${SPEC}. ${KEYS} Si ce n’est pas un animal réel ou connu, réponds {"animal":false}. Ici "confiance" est ta certitude d’avoir compris de quel animal il s’agit.`,{modelTier:"quick"}),null,"")}
+  catch(x){out.innerHTML=`<p class="desc">${errMsg(x)}</p>`}
+}
+function scanView(){
+  $("view").innerHTML=SM?`<p class="desc">Prends un animal en photo, ou écris son nom : l’IA te dit de quoi il s’agit. S’il fait partie du Zoodex, tu l’ajoutes à ta collection ; sinon il est gardé à part.</p><div class="row"><label class="btn" for="sc-cam">Prendre une photo</label><label class="btn alt" for="sc-gal">Galerie</label></div><input id="sc-cam" type="file" accept="image/*" capture="environment" hidden><input id="sc-gal" type="file" accept="image/*" hidden><div class="nmrow"><input type="search" id="nmi" placeholder="Ou écris le nom d’un animal…" aria-label="Nom d’un animal"><button class="btn" id="nmgo">Chercher</button></div><div id="scr"></div><p class="mt">Les photos et les noms sont envoyés à Claude pour analyse, avec ton accord, et utilisent ton quota Claude.</p>`:`<p class="desc">L’identification par IA n’est disponible que lorsque la page est ouverte dans Claude.</p>`;
+}
+function matchAnimal(r,strict){
+  const n=norm(r.nom||""),l=norm(r.latin||"");let best=-1;
+  D.forEach((a,i)=>{if(best<0&&(norm(a[1])===n||(l&&a[2]&&norm(a[2])===l)))best=i});
+  if(!strict&&best<0&&n.length>3)D.forEach((a,i)=>{const an=norm(a[1]);if(best<0&&an.length>3&&(an.includes(n)||n.includes(an)))best=i});
+  return best;
+}
+function showId(r,blob,url){
+  const out=$("scr"),pv=url?`<img class="pv" src="${url}" alt="">`:"";
+  if(!r||!r.animal||!r.nom){out.innerHTML=pv+`<p class="desc">Je n’ai pas reconnu d’animal. Essaie avec une photo plus nette, ou vérifie l’orthographe du nom.</p>`;return}
+  const i=matchAnimal(r),conf=["haute","moyenne","faible"].includes(r.confiance)?r.confiance:"moyenne";
+  const alts=(Array.isArray(r.autres)?r.autres:[]).slice(0,3).map(esc).join(", ");
+  ID={i,blob,r};
+  if(i>=0&&i<N0&&!D[i][4])applyFiche(i,r);
+  const act=i<0?`<button class="btn" id="idkeep">Garder dans ma collection à part</button><p class="mt">Cette espèce n’est pas encore dans le Zoodex : elle est gardée à part, puis ajoutée aux catégories lors d’une prochaine mise à jour.</p>`
+    :i>=N0?`<p class="mt">Déjà dans ta collection à part.</p><button class="btn alt" id="idfiche">Voir la fiche</button>`
+    :`<button class="btn" id="idadd">Ajouter « ${D[i][1]} » à mon Zoodex</button><button class="btn alt" id="idfiche">Voir la fiche</button>`;
+  out.innerHTML=pv+`<h2 class="idn">${esc(r.nom)}</h2><div class="lat">${esc(r.latin||"")}</div><span class="pill cf-${conf}">Confiance ${conf}</span><p class="desc">${esc(r.description||"")}</p>${r.habitat?`<p class="desc"><b>Habitat :</b> ${esc(r.habitat)}</p>`:""}${alts&&conf!=="haute"?`<p class="mt">Autres hypothèses : ${alts}</p>`:""}${act}`;
+}
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="sc-cam"&&e.target.id!=="sc-gal")return;
+  const f=e.target.files[0];e.target.value="";if(!f||!SM)return;
+  const out=$("scr");out.innerHTML=`<p class="desc">Préparation de la photo…</p>`;
+  let blob;
+  try{
+    const im=await new Promise((ok,ko)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=ko;x.src=URL.createObjectURL(f)});
+    const s=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
+    blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  }catch(x){out.innerHTML=`<p class="desc">Photo illisible.</p>`;return}
+  const url=URL.createObjectURL(blob);
+  out.innerHTML=`<img class="pv" src="${url}" alt=""><p class="desc">Analyse en cours… cela peut prendre quelques secondes.</p>`;
+  try{showId(await SM.json(PROMPT(),{images:[blob],modelTier:"default"}),blob,url)}
+  catch(x){
+    const m={not_granted:"Autorisation refusée : l’analyse par IA n’a pas été lancée.",rate_limited:"Trop de demandes. Réessaie dans un instant.",images_unavailable:"L’envoi d’images n’est pas disponible ici."};
+    out.innerHTML=`<img class="pv" src="${url}" alt=""><p class="desc">${m[x&&x.code]||"L’analyse a échoué. Réessaie avec une autre photo."}</p>`;
+  }
+});
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("#gos")){location.hash="scan";return}
+  if(t.id==="idadd"&&ID){
+    if(ID.blob){const im=new Image();im.onload=()=>edOpen(ID.i,im);im.src=URL.createObjectURL(ID.blob)}
+    else{found.add(ID.i);save();sheet(ID.i);draw()}
+  }
+  if(t.id==="idfiche"&&ID)sheet(ID.i);
+  if(t.id==="idkeep"&&ID){
+    const r=ID.r;
+    X.push({nom:String(r.nom),latin:r.latin||"",cat:CL[r.categorie]?r.categorie:"x",description:r.description||"",habitat:r.habitat||"",taille:r.taille||"",regime:r.regime||"",statut:r.statut,fait:r.fait||"",regions:r.regions||[],photo:""});
+    buildX();save();draw();
+    const i=N0+X.length-1;t.textContent="Ajouté à ta collection à part";t.disabled=true;
+    if(ID.blob){const im=new Image();im.onload=()=>edOpen(i,im);im.src=URL.createObjectURL(ID.blob)}else sheet(i);
+    ID.i=i;
+  }
+  if(t.id==="xdel"){const k=+t.dataset.i-N0;save();X.splice(k,1);buildX();save();close();draw()}
+  if(t.id==="aif")aiFiche(+t.dataset.i,t);
+  if(t.id==="nmgo")nameSearch();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="nmi")nameSearch()});
+(async()=>{
+  try{SM=await window.claude?.use("sample")||null;if(SM&&!(await SM.limits()).images)SM=null}catch(e){SM=null}
+  if(scan)scanView();else if(!cat)home();
+})();
+let E=null;const ptr=new Map();let d0=1,z0=1;
+function edLayout(){
+  const F=$("edf").clientWidth,im=E.im,s=Math.max(F/im.naturalWidth,F/im.naturalHeight)*E.z;
+  const w=im.naturalWidth*s,hh=im.naturalHeight*s,mx=(w-F)/2,my=(hh-F)/2;
+  E.x=Math.max(-mx,Math.min(mx,E.x));E.y=Math.max(-my,Math.min(my,E.y));
+  const el=$("edi");el.style.width=w+"px";el.style.height=hh+"px";
+  el.style.left=(F/2-w/2+E.x)+"px";el.style.top=(F/2-hh/2+E.y)+"px";
+  E.s=s;E.F=F;
+}
+function edOpen(i,im){E={i,im,z:1,x:0,y:0};$("edi").src=im.src;$("edz").value=1;$("ed").hidden=false;edLayout()}
+function edClose(){$("ed").hidden=true;if(E)URL.revokeObjectURL(E.im.src);E=null;ptr.clear()}
+const zoom=z=>{E.z=Math.max(1,Math.min(4,z));$("edz").value=E.z;edLayout()};
+$("edf").addEventListener("pointerdown",e=>{
+  $("edf").setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){const[a,b]=[...ptr.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;z0=E.z}
+});
+$("edf").addEventListener("pointermove",e=>{
+  if(!E||!ptr.has(e.pointerId))return;
+  const o=ptr.get(e.pointerId);
+  if(ptr.size===1){E.x+=e.clientX-o[0];E.y+=e.clientY-o[1]}
+  ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===2){const[a,b]=[...ptr.values()];zoom(z0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0)}else edLayout();
+});
+["pointerup","pointercancel"].forEach(t=>$("edf").addEventListener(t,e=>ptr.delete(e.pointerId)));
+$("edf").addEventListener("wheel",e=>{e.preventDefault();if(E)zoom(E.z*(e.deltaY<0?1.08:.93))},{passive:false});
+$("edz").addEventListener("input",e=>{if(E)zoom(+e.target.value)});
+$("edc").addEventListener("click",edClose);
+$("edo").addEventListener("click",()=>{
+  if(!E)return;
+  const{i,im,s,F}=E,c=document.createElement("canvas");c.width=c.height=560;
+  const sx=(im.naturalWidth*s/2-F/2-E.x)/s,sy=(im.naturalHeight*s/2-F/2-E.y)/s;
+  c.getContext("2d").drawImage(im,sx,sy,F/s,F/s,0,0,560,560);
+  P[i]=c.toDataURL("image/jpeg",.78);found.add(i);edClose();
+  sheet(i,save()?"":"Stockage plein : la photo ne sera pas conservée après la fermeture de la page.");draw();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+window.addEventListener("hashchange",route);
+route();
+</script>
+</body>
+</html>
